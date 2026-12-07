@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AnatomySection from './components/AnatomySection';
@@ -7,31 +7,30 @@ import GuildSection from './components/GuildSection';
 import ChroniclesSection from './components/ChroniclesSection';
 import ShowroomFooter from './components/ShowroomFooter';
 import WorkModal from './components/WorkModal';
+import { useEditorialMotion } from './hooks/useEditorialMotion';
 
 export default function App() {
-  const [smoothScrollY, setSmoothScrollY] = useState(0);
-  const [scrollPercent, setScrollPercent] = useState(0);
-  const targetScrollRef = useRef(0);
-  const currentScrollRef = useRef(0);
+  // Activate Lenis inertial scrolling + GSAP ScrollTrigger reveals
+  useEditorialMotion();
 
+  const [scrollY, setScrollY] = useState(0);
+  const [scrollPercent, setScrollPercent] = useState(0);
   const [activeWork, setActiveWork] = useState(null);
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
   const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
+  const [curtainLifted, setCurtainLifted] = useState(false);
 
-  // Inertial smooth scroll engine
+  // Lift editorial entry curtain smoothly
   useEffect(() => {
-    let rafId;
+    const timer = setTimeout(() => setCurtainLifted(true), 450);
+    return () => clearTimeout(timer);
+  }, []);
 
+  // Track scroll for 60-inch measuring tape & hero parallax
+  useEffect(() => {
     const handleScroll = () => {
-      targetScrollRef.current = window.scrollY;
-    };
-
-    const updatePhysics = () => {
-      currentScrollRef.current +=
-        (targetScrollRef.current - currentScrollRef.current) * 0.085;
-
-      const currentY = currentScrollRef.current;
-      setSmoothScrollY(currentY);
+      const currentY = window.scrollY;
+      setScrollY(currentY);
 
       const maxDocScroll =
         document.documentElement.scrollHeight - window.innerHeight;
@@ -40,17 +39,10 @@ export default function App() {
           Math.min(100, Math.max(0, (currentY / maxDocScroll) * 100))
         );
       }
-
-      rafId = requestAnimationFrame(updatePhysics);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    rafId = requestAnimationFrame(updatePhysics);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      cancelAnimationFrame(rafId);
-    };
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   // Custom tailor's chalk crosshair cursor
@@ -69,9 +61,13 @@ export default function App() {
     return () => window.removeEventListener('mousemove', moveCursor);
   }, []);
 
+  // Lenis inertial anchor scroll
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
-    if (el) {
+    if (!el) return;
+    if (window.__lenis) {
+      window.__lenis.scrollTo(el, { duration: 1.5 });
+    } else {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
@@ -83,9 +79,6 @@ export default function App() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap');
         
-        html {
-          scroll-behavior: smooth;
-        }
         .font-editorial {
           font-family: 'Cormorant Garamond', Georgia, serif;
         }
@@ -98,6 +91,22 @@ export default function App() {
           background-repeat: repeat-x;
         }
       `}</style>
+
+      {/* Editorial Entry Curtain */}
+      <div
+        className={`fixed inset-0 z-[60] bg-[#090909] flex items-center justify-center pointer-events-none transition-transform duration-1000 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+          curtainLifted ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
+        <div className="text-center space-y-2">
+          <p className="font-mono-tech text-[10px] tracking-[0.35em] text-[#C5A059] uppercase">
+            The Raymond Shop • Gurdaspur
+          </p>
+          <p className="font-editorial italic text-2xl text-[#F4F0E8]">
+            Unrolling the Bolt...
+          </p>
+        </div>
+      </div>
 
       {/* Film / Wool Grain Overlay */}
       <div
@@ -157,7 +166,7 @@ export default function App() {
 
       <main>
         <HeroSection
-          smoothScrollY={smoothScrollY}
+          smoothScrollY={scrollY}
           scrollToSection={scrollToSection}
         />
         <div className="chalk-divider h-[1px] w-full" />

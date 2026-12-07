@@ -1,10 +1,35 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import { Scissors, ArrowDown, ArrowUpRight } from 'lucide-react';
 import { SHOWROOM_INFO } from '../data/atelierData';
+import MagneticButton from './MagneticButton';
 
 export default function HeroSection({ smoothScrollY, scrollToSection }) {
+  const heroRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.hero-line',
+        { yPercent: 115, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1.25,
+          stagger: 0.14,
+          ease: 'power4.out',
+          delay: 0.15,
+        }
+      );
+    }, heroRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="relative min-h-screen flex items-center pt-24 pb-16 px-6 md:px-12 overflow-hidden">
+    <section
+      ref={heroRef}
+      className="relative min-h-screen flex items-center pt-24 pb-16 px-6 md:px-12 overflow-hidden"
+    >
       <div
         className="absolute inset-0 pointer-events-none opacity-20"
         style={{
@@ -34,11 +59,17 @@ export default function HeroSection({ smoothScrollY, scrollToSection }) {
           </div>
 
           <h1 className="font-editorial text-5xl sm:text-7xl lg:text-[5.5rem] font-normal leading-[0.95] tracking-tight text-[#F4F0E8]">
-            Architecture
-            <span className="block italic text-[#C5A059] font-normal">
-              Cut in Merino
+            <span className="block overflow-hidden pb-1">
+              <span className="hero-line block">Architecture</span>
             </span>
-            &amp; Horsehair.
+            <span className="block overflow-hidden pb-1">
+              <span className="hero-line block italic text-[#C5A059] font-normal">
+                Cut in Merino
+              </span>
+            </span>
+            <span className="block overflow-hidden pb-1">
+              <span className="hero-line block">&amp; Horsehair.</span>
+            </span>
           </h1>
 
           <p className="max-w-xl text-[#A39E93] text-base sm:text-lg leading-relaxed font-light">
@@ -52,13 +83,13 @@ export default function HeroSection({ smoothScrollY, scrollToSection }) {
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-6">
-            <button
+            <MagneticButton
               onClick={() => scrollToSection('anatomy')}
               className="group inline-flex items-center gap-3 bg-[#F4F0E8] text-[#0D0D0D] hover:bg-[#C5A059] px-7 py-4 font-mono-tech text-xs tracking-widest uppercase transition-colors duration-300 cursor-pointer"
             >
               <span>Dissect the Craft</span>
               <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-            </button>
+            </MagneticButton>
 
             <button
               onClick={() => scrollToSection('works')}
@@ -70,6 +101,7 @@ export default function HeroSection({ smoothScrollY, scrollToSection }) {
           </div>
         </div>
 
+        {/* Right 4 Columns: Drafting Plate */}
         <div
           className="lg:col-span-4 relative"
           style={{
@@ -77,18 +109,10 @@ export default function HeroSection({ smoothScrollY, scrollToSection }) {
           }}
         >
           <div className="border border-[#C5A059]/30 bg-[#121212] p-6 sm:p-8 relative">
-            <span className="absolute top-2 left-2 font-mono-tech text-[10px] text-[#C5A059]/60">
-              +
-            </span>
-            <span className="absolute top-2 right-2 font-mono-tech text-[10px] text-[#C5A059]/60">
-              +
-            </span>
-            <span className="absolute bottom-2 left-2 font-mono-tech text-[10px] text-[#C5A059]/60">
-              +
-            </span>
-            <span className="absolute bottom-2 right-2 font-mono-tech text-[10px] text-[#C5A059]/60">
-              +
-            </span>
+            <span className="absolute top-2 left-2 font-mono-tech text-[10px] text-[#C5A059]/60">+</span>
+            <span className="absolute top-2 right-2 font-mono-tech text-[10px] text-[#C5A059]/60">+</span>
+            <span className="absolute bottom-2 left-2 font-mono-tech text-[10px] text-[#C5A059]/60">+</span>
+            <span className="absolute bottom-2 right-2 font-mono-tech text-[10px] text-[#C5A059]/60">+</span>
 
             <div className="flex justify-between items-center border-b border-[#F4F0E8]/10 pb-4 mb-6">
               <span className="font-mono-tech text-[10px] tracking-widest text-[#C5A059]">
